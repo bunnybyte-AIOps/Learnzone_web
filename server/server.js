@@ -477,11 +477,22 @@ app.get('*', (req, res) => {
 });
 
 // ── Start ─────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log('\n🚀 ══════════ LEARNZONE v3 SERVER ══════════');
   console.log(`📍 URL:      http://localhost:${PORT}`);
   console.log(`🗄️  MongoDB:  ${MONGO_URI}`);
   console.log(`🤖 AI Model: ${AI_MODEL}`);
   console.log(`🔑 Groq Key: ${GROQ_KEY ? '✅ SET' : '❌ NOT SET'}`);
   console.log('════════════════════════════════════════════\n');
+});
+
+server.on('error', err => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`
+❌ Port ${PORT} đã bị chiếm. Hãy tắt ứng dụng khác đang dùng port 3000 hoặc đổi PORT trong .env.
+`);
+  } else {
+    console.error('Server error:', err);
+  }
+  process.exit(1);
 });
