@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnZone – Nền tảng học tập</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<!-- CSS -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/modal.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/courses.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/leaderboard.css">
+<link rel="stylesheet" href="css/ai-chat.css">
+</head>
+<body>
+
+<div id="pageRoot">
+<div id="mainContent">
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="authTitle">Đăng nhập</div>
+      <button class="modal-close" onclick="closeLogin()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Tab buttons -->
+      <div style="display:flex;gap:0;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:20px">
+        <button id="tabLoginBtn" onclick="switchToLogin()"
+          style="flex:1;padding:9px;border:none;border-radius:9px;font-family:var(--font);font-size:0.86rem;font-weight:700;cursor:pointer;transition:all .2s;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff">
+          Đăng nhập
+        </button>
+        <button id="tabRegisterBtn" onclick="switchToRegister()"
+          style="flex:1;padding:9px;border:none;border-radius:9px;font-family:var(--font);font-size:0.86rem;font-weight:700;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)">
+          Đăng ký
+        </button>
+      </div>
+
+      <!-- Error message chung -->
+      <div id="authError" style="display:none;background:rgba(255,77,109,0.12);border:1px solid rgba(255,77,109,0.3);border-radius:10px;padding:10px 14px;font-size:0.83rem;color:#ff4d6d;margin-bottom:14px"></div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="demo-accounts" style="margin-bottom:16px">
+          <p style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:5px">Tài khoản demo:</p>
+          <span style="font-size:0.78rem;color:var(--accent)">admin@learnzone.vn / admin123</span><br>
+          <span style="font-size:0.78rem;color:var(--muted)">hoc@learnzone.vn / hocvien</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">EMAIL</label>
+          <input class="form-input" id="loginEmail" type="email" placeholder="email@example.com"
+            onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MẬT KHẨU</label>
+          <input class="form-input" id="loginPassword" type="password" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-switch" style="margin-top:8px">
+          <a onclick="window.location.href='reset-password.html'" style="cursor:pointer;color:var(--accent);font-weight:700">Quên mật khẩu?</a>
+        </div>
+        <button class="form-btn" id="loginSubmitBtn" onclick="doLogin()">Đăng nhập →</button>
+        <div class="form-switch" style="margin-top:12px">
+          Chưa có tài khoản? <a onclick="switchToRegister()" style="cursor:pointer">Đăng ký ngay</a>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label class="form-label">HỌ VÀ TÊN</label>
+          <input class="form-input" id="regName" type="text" placeholder="Nguyễn Văn A"
+            onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">EMAIL</label>
+          <input class="form-input" id="regEmail" type="email" placeholder="email@example.com"
+            onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MẬT KHẨU</label>
+          <input class="form-input" id="regPassword" type="password" placeholder="Tối thiểu 6 ký tự"
+            onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CHỌN AVATAR</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label style="cursor:pointer" title="🧑‍💻"><input type="radio" name="regAvatar" value="🧑‍💻" checked style="display:none"><span id="av0" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid var(--accent);display:inline-block">🧑‍💻</span></label>
+            <label style="cursor:pointer" title="👩‍🎓"><input type="radio" name="regAvatar" value="👩‍🎓" style="display:none" onclick="selectAvatar(1)"><span id="av1" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid transparent;display:inline-block">👩‍🎓</span></label>
+            <label style="cursor:pointer" title="🧑‍🔬"><input type="radio" name="regAvatar" value="🧑‍🔬" style="display:none" onclick="selectAvatar(2)"><span id="av2" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid transparent;display:inline-block">🧑‍🔬</span></label>
+            <label style="cursor:pointer" title="👨‍🎨"><input type="radio" name="regAvatar" value="👨‍🎨" style="display:none" onclick="selectAvatar(3)"><span id="av3" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid transparent;display:inline-block">👨‍🎨</span></label>
+            <label style="cursor:pointer" title="👩‍💼"><input type="radio" name="regAvatar" value="👩‍💼" style="display:none" onclick="selectAvatar(4)"><span id="av4" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid transparent;display:inline-block">👩‍💼</span></label>
+            <label style="cursor:pointer" title="🧑‍🚀"><input type="radio" name="regAvatar" value="🧑‍🚀" style="display:none" onclick="selectAvatar(5)"><span id="av5" style="font-size:1.6rem;padding:4px;border-radius:8px;border:2px solid transparent;display:inline-block">🧑‍🚀</span></label>
+          </div>
+        </div>
+        <button class="form-btn" id="regSubmitBtn" onclick="doRegister()">Tạo tài khoản →</button>
+        <div class="form-switch" style="margin-top:12px">
+          Đã có tài khoản? <a onclick="switchToLogin()" style="cursor:pointer">Đăng nhập</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- COURSE DETAIL MODAL -->
+<div class="overlay" id="courseOverlay">
+  <div class="modal course-modal-wide" style="max-height:90vh;overflow-y:auto">
+    <div class="modal-header">
+      <div class="modal-title" id="cdTitle">Tên khoá học</div>
+      <button class="modal-close" onclick="closeCourseModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="course-modal-thumb" id="cdThumb"></div>
+      <div class="tab-row" style="flex-wrap:wrap;gap:5px">
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📋 Tổng quan</button>
+        <button class="tab-btn" data-tab="syllabus" onclick="switchTab('syllabus')">📚 Nội dung</button>
+        <button class="tab-btn" data-tab="videos" onclick="switchTab('videos')">🎥 Video</button>
+        <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">📝 Quiz</button>
+        <button class="tab-btn" data-tab="certificate" onclick="switchTab('certificate')">🏆 Chứng chỉ</button>
+        <button class="tab-btn" data-tab="reviews" onclick="switchTab('reviews')">⭐ Đánh giá</button>
+      </div>
+      <div id="tab_overview"></div>
+      <div id="tab_syllabus" style="display:none"></div>
+      <div id="tab_videos" style="display:none"></div>
+      <div id="tab_quiz" style="display:none"></div>
+      <div id="tab_certificate" style="display:none"></div>
+      <div id="tab_reviews" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="logo" onclick="scrollToTop()">LearnZone</div>
+  <div class="nav-links">
+    <a onclick="goTo('courses')" class="nav-link">Khoá học</a>
+    <a onclick="goTo('features')" class="nav-link">Tính năng</a>
+    <a onclick="goTo('quiz')" class="nav-link">Kiểm tra</a>
+    <a onclick="goTo('notes')" class="nav-link">Ghi chú</a>
+    <a onclick="goTo('ranking')" class="nav-link">Xếp hạng</a>
+    <a href="learnzone_game_center.html" class="nav-link">🎮 Game</a>
+    <a onclick="showDashboard()" class="nav-link" id="dashNav" style="display:none">📊 Tiến độ</a>
+  </div>
+  <div class="nav-right">
+    <button id="focusModeBtn" onclick="openFocusMode()">🎯 Tập trung</button>
+    <div id="liveClock">00:00:00</div>
+    <div id="navXP" class="nav-xp" style="display:none">
+      <span id="navXPval" style="color:var(--gold);font-weight:700">0 XP</span>
+      <div class="xp-bar-mini"><div class="xp-fill-mini" id="xpFillMini" style="width:0%"></div></div>
+    </div>
+    <div id="navAuthArea">
+      <button id="loginBtn" class="nav-login-btn" onclick="openLogin()">Đăng nhập</button>
+      <div id="userChip" style="display:none;align-items:center;gap:10px;background:rgba(108,99,255,0.2);border-radius:20px;padding:6px 14px;cursor:pointer" onclick="alert('Profile: ' + (currentUser?.name || ''))">
+        <div id="userAvatar" style="font-size:1.4rem">🧑‍💻</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div id="userName" style="font-weight:700;font-size:0.85rem;color:var(--text)">User</div>
+          <div id="userXP" style="font-size:0.75rem;color:var(--gold)">0 XP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="heroParticles"></canvas>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+  <div class="hero-badge">
+    <span style="width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;display:inline-block"></span>
+    Nền tảng học tập thế hệ mới
+  </div>
+  <h1>Học bất cứ điều gì,<br><em>bất cứ lúc nào.</em></h1>
+  <p class="hero-sub">Hàng nghìn khoá học chất lượng, lộ trình cá nhân hoá và cộng đồng học tập sôi động — tất cả trong một nơi.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="goTo('courses')">Khám phá khoá học</button>
+    <button class="btn-ghost" onclick="goTo('quiz')">Thử kiểm tra ngay</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num" id="s1">0</div><div class="stat-label">Khoá học</div></div>
+    <div class="stat"><div class="stat-num" id="s2">0</div><div class="stat-label">Học viên</div></div>
+    <div class="stat"><div class="stat-num" id="s3">0</div><div class="stat-label">Giảng viên</div></div>
+    <div class="stat"><div class="stat-num" id="s4">0</div><div class="stat-label">Chứng chỉ</div></div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses">
+  <div class="section-head-row">
+    <div>
+      <div class="section-eyebrow">Khoá học nổi bật</div>
+      <div class="section-title">Chọn lộ trình <span>phù hợp bạn</span></div>
+    </div>
+    <div id="savedCount" style="color:var(--muted);font-size:0.85rem;display:none">
+      🔖 <span id="savedNum">0</span> khoá đã lưu
+    </div>
+  </div>
+  <div class="search-filter-bar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="courseSearch" placeholder="Tìm khoá học..." oninput="filterCourses()">
+    </div>
+    <div class="filter-btns" id="filterBtns">
+      <button class="filter-btn active" onclick="setFilter('Tất cả',this)">Tất cả</button>
+      <button class="filter-btn" onclick="setFilter('Lập trình',this)">💻 Lập trình</button>
+      <button class="filter-btn" onclick="setFilter('Thiết kế',this)">🎨 Thiết kế</button>
+      <button class="filter-btn" onclick="setFilter('Data',this)">📊 Data & AI</button>
+      <button class="filter-btn" onclick="setFilter('Kinh doanh',this)">💼 Kinh doanh</button>
+      <button class="filter-btn" onclick="setFilter('Ngoại ngữ',this)">🌍 Ngoại ngữ</button>
+    </div>
+  </div>
+  <div class="courses-grid" id="coursesGrid"></div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features-section">
+  <div class="section-eyebrow">Tại sao chọn chúng tôi</div>
+  <div class="section-title">Học tập <span>thông minh hơn</span></div>
+  <div class="features-grid" id="featuresGrid"></div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-eyebrow">Kiểm tra kiến thức</div>
+  <div class="section-title">Thử thách <span>bản thân</span></div>
+  <div class="quiz-cat-row" id="quizCatRow"></div>
+  <div class="quiz-container">
+    <div id="quizBody">
+      <div class="quiz-progress-top">
+        <span id="qLabel" style="font-size:0.85rem;color:var(--muted);font-weight:600">Câu 1 / 5</span>
+        <div class="quiz-timer" id="qTimer">⏱ 30s</div>
+        <span id="qScoreLabel" style="font-size:0.85rem;color:var(--muted);font-weight:600">Điểm: 0</span>
+      </div>
+      <div class="quiz-bar"><div class="quiz-bar-fill" id="qBar" style="width:20%"></div></div>
+      <div class="quiz-question" id="qQuestion"></div>
+      <div class="quiz-options" id="qOptions"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <button class="quiz-next" id="qNext" onclick="nextQuestion()">Câu tiếp theo →</button>
+    </div>
+    <div class="quiz-result" id="quizResult">
+      <div style="font-size:2.5rem;margin-bottom:8px">🎉</div>
+      <div class="result-score-big" id="finalScore">0/5</div>
+      <div class="result-stars" id="resultStars"></div>
+      <p class="result-msg" id="finalMsg"></p>
+      <button class="quiz-restart" onclick="restartQuiz()">Làm lại</button>
+      <button class="quiz-restart" style="background:var(--surface3)" onclick="goTo('ranking')">Xem xếp hạng</button>
+    </div>
+    <div class="quiz-history" id="quizHistory">
+      <div class="quiz-history-title">Lịch sử làm bài</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTES -->
+<section id="notes" class="notes-section">
+  <div class="section-eyebrow">Ghi chú học tập</div>
+  <div class="section-title">Lưu lại <span>kiến thức quan trọng</span></div>
+  <div class="streak-widget">
+    <div class="streak-flame">🔥</div>
+    <div class="streak-info">
+      <div class="streak-count" id="streakCount">7</div>
+      <div class="streak-label">ngày học liên tiếp</div>
+    </div>
+    <div class="streak-days" id="streakDays"></div>
+  </div>
+  <div class="notes-layout">
+    <div class="notes-editor">
+      <div class="notes-editor-top">
+        <div class="notes-editor-title">✏️ Thêm ghi chú mới</div>
+        <span style="font-size:0.78rem;color:var(--muted)" id="noteWordCount">0 từ</span>
+      </div>
+      <input class="notes-input-title" id="noteTitle" placeholder="Tiêu đề ghi chú...">
+      <textarea class="notes-textarea" id="noteContent" placeholder="Nội dung ghi chú của bạn..." oninput="updateWordCount()"></textarea>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+        <button class="notes-add-btn" onclick="addNote()">+ Lưu ghi chú</button>
+        <select id="noteTag" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font);font-size:0.83rem;outline:none">
+          <option value="Chung">📝 Chung</option>
+          <option value="Python">🐍 Python</option>
+          <option value="JavaScript">🌐 JavaScript</option>
+          <option value="Design">🎨 Thiết kế</option>
+          <option value="Data">📊 Data & AI</option>
+          <option value="Kinh doanh">💼 Kinh doanh</option>
+          <option value="Ngoại ngữ">🌍 Ngoại ngữ</option>
+          <option value="DevOps">☁️ Cloud/DevOps</option>
+          <option value="Mobile">📱 Mobile</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-weight:700;font-size:0.95rem">📚 Ghi chú của tôi</div>
+        <input type="text" id="noteSearch" placeholder="Tìm ghi chú..." oninput="filterNotes()"
+          style="background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);font-family:var(--font);font-size:0.82rem;outline:none;width:160px">
+      </div>
+      <div class="notes-list" id="notesList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="ranking">
+  <div class="section-eyebrow">Cộng đồng học tập</div>
+  <div class="section-title">Bảng xếp hạng <span>thời gian thực</span></div>
+  <div class="lb-tabs">
+    <button class="lb-tab active" onclick="setLbTab('week',this)">Tuần này</button>
+    <button class="lb-tab" onclick="setLbTab('month',this)">Tháng này</button>
+    <button class="lb-tab" onclick="setLbTab('all',this)">Tổng cộng</button>
+  </div>
+  <div class="lb-add-form">
+    <input class="lb-input" id="lbName" placeholder="Tên của bạn...">
+    <input class="lb-input" id="lbScore" type="number" placeholder="XP (0–9999)" min="0" max="9999">
+    <button class="lb-submit" onclick="addToLeaderboard()">+ Thêm vào BXH</button>
+  </div>
+  <div class="leaderboard" id="leaderboard"></div>
+</section>
+
+<!-- FOOTER -->
+
+<!-- PROGRESS DASHBOARD -->
+<section id="progressDashboard" style="display:none"><div style="text-align:center;padding:60px;color:var(--muted)">📊 Đăng nhập để xem tiến độ học tập của bạn.</div></section>
+<footer>
+  <div class="footer-logo">LearnZone</div>
+  <div>© 2025 LearnZone. Được xây dựng với ❤️ cho người học Việt Nam.</div>
+  <div style="display:flex;gap:20px">
+    <a href="#">Về chúng tôi</a>
+    <a href="#">Liên hệ</a>
+    <a href="#">Chính sách</a>
+  </div>
+</footer>
+
+</div><!-- #mainContent -->
+
+<!-- RESIZER -->
+<div id="chatResizer"></div>
+
+<!-- AI CHAT PANEL -->
+<div id="aiPanel">
+  <div class="ai-panel-header">
+    <div class="ai-header-left">
+      <div class="ai-avatar-wrap">🤖<div class="ai-status-dot"></div></div>
+      <div>
+        <div class="ai-name">LearnBot AI</div>
+        <div class="ai-subtitle">● Đang hoạt động · Sẵn sàng hỗ trợ</div>
+      </div>
+    </div>
+    <div class="ai-header-btns">
+      <button class="ai-hbtn" onclick="clearAIChat()" title="Xoá hội thoại">🗑</button>
+      <button class="ai-hbtn" onclick="toggleAIChat()" title="Đóng">✕</button>
+    </div>
+  </div>
+  <div class="ai-chips">
+    <button class="ai-chip" onclick="sendChip('Closure trong JavaScript là gì? Giải thích đơn giản với ví dụ')">💡 Closure JS</button>
+    <button class="ai-chip" onclick="sendChip('Lộ trình học Python từ zero cho người mới bắt đầu')">🗺️ Lộ trình Python</button>
+    <button class="ai-chip" onclick="sendChip('CSS Flexbox vs Grid khác nhau thế nào? Khi nào dùng cái nào?')">🎨 Flex vs Grid</button>
+    <button class="ai-chip" onclick="sendChip('Giải thích async/await trong JavaScript với ví dụ thực tế')">⚡ Async/Await</button>
+    <button class="ai-chip" onclick="sendChip('Tôi nên học gì sau khi đã biết Python cơ bản?')">🎯 Bước tiếp theo</button>
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div class="ai-input-wrap">
+    <div class="ai-input-row">
+      <textarea id="aiInput" placeholder="Hỏi về code, lộ trình học, debug lỗi..." rows="1"></textarea>
+      <button id="aiSendBtn" onclick="sendAIMsg()">➤</button>
+    </div>
+    <div class="ai-hint">Enter gửi · Shift+Enter xuống dòng</div>
+  </div>
+</div>
+
+</div><!-- #pageRoot -->
+
+<!-- GAME CENTER SECTION -->
+<section id="game-center-section" style="display:none">
+  <div class="toast" id="gameToast"></div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-logo"><button onclick="showMainPage()" style="background:none;border:none;color:inherit;cursor:pointer;font:inherit;">←</button> Learn<span>Zone</span> 🎮</div>
+    <div class="currency-bar">
+      <div class="currency gold">🪙 <span id="goldAmt">340</span></div>
+      <div class="currency diamond">💎 <span id="diamondAmt">12</span></div>
+      <div class="currency" style="color:var(--accent)">⚡ <span id="xpAmt">2850</span> XP</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="homeScreen">
+    <div class="hero-home">
+      <h1>Game <span>Center</span> 🎮</h1>
+      <p>Học qua trò chơi — kiếm vàng, kim cương, nuôi thỏ!</p>
+    </div>
+
+    <!-- BUNNY CARD -->
+    <div class="bunny-section" onclick="goScreen('bunnyScreen')">
+      <div class="bunny-display">
+        <div class="bunny-body" id="homeAvatar">🐰</div>
+        <div class="bunny-level">Lv.3</div>
+      </div>
+      <div class="bunny-info">
+        <div class="bunny-name">Bông ✨</div>
+        <div class="bunny-mood" id="bunnyMood">Đang vui vẻ và học hành chăm chỉ!</div>
+        <div class="bunny-stats">
+          <div class="b-stat">
+            <div class="b-stat-label">Đói bụng</div>
+            <div class="hunger-bar"><div class="hunger-fill" id="hungerFill" style="width:72%"></div></div>
+          </div>
+          <div class="b-stat">
+            <div class="b-stat-label">Hạnh phúc</div>
+            <div class="happy-bar"><div class="happy-fill" id="happyFill" style="width:85%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--accent);font-weight:700;flex-shrink:0">Chăm sóc →</div>
+    </div>
+
+    <!-- GAMES -->
+    <div class="section-label">Chọn trò chơi</div>
+    <div class="games-grid">
+      <div class="game-card" style="--card-color:#7c6fcd" onclick="startGame('flashcard')">
+        <div class="game-icon">🃏</div>
+        <div class="game-name">Flash Cards</div>
+        <div class="game-desc">Lật thẻ hỏi đáp — luyện thuật ngữ lập trình, ngoại ngữ</div>
+        <div class="game-meta">
+          <span class="game-xp">+20 XP/thẻ</span>
+          <span class="game-diff diff-easy">Dễ</span>
+        </div>
+        <div class="game-plays" style="margin-top:6px">🪙 +5 🃏 mỗi thẻ đúng</div>
+      </div>
+      <div class="game-card" style="--card-color:#e066a0" onclick="startGame('quiz')">
+        <div class="game-icon">⚡</div>
+        <div class="game-name">Quiz Duel</div>
+        <div class="game-desc">Đua trả lời nhanh với AI — 30 giây mỗi câu</div>
+        <div class="game-meta">
+          <span class="game-xp">+50 XP/câu</span>
+          <span class="game-diff diff-med">Trung bình</span>
+        </div>
+        <div class="game-plays" style="margin-top:6px">🪙 +10 💎 +1 nếu thắng</div>
+      </div>
+      <div class="game-card" style="--card-color:#5dd4f0" onclick="startGame('wordmatch')">
+        <div class="game-icon">🔗</div>
+        <div class="game-name">Word Match</div>
+        <div class="game-desc">Nối thuật ngữ với định nghĩa — thách thức trí nhớ</div>
+        <div class="game-meta">
+          <span class="game-xp">+30 XP/cặp</span>
+          <span class="game-diff diff-med">Trung bình</span>
+        </div>
+        <div class="game-plays" style="margin-top:6px">🪙 +8 mỗi cặp đúng</div>
+      </div>
+      <div class="game-card" style="--card-color:#f5924e" onclick="startGame('codechallenge')">
+        <div class="game-icon">💻</div>
+        <div class="game-name">Code Challenge</div>
+        <div class="game-desc">Điền code vào chỗ trống — luyện tư duy lập trình</div>
+        <div class="game-meta">
+          <span class="game-xp">+80 XP/bài</span>
+          <span class="game-diff diff-hard">Khó</span>
+        </div>
+        <div class="game-plays" style="margin-top:6px">💎 +2 khi hoàn thành</div>
+      </div>
+      <div class="game-card" style="--card-color:#f5c842" onclick="startGame('bughunt')">
+        <div class="game-icon">🐛</div>
+        <div class="game-name">Bug Hunt</div>
+        <div class="game-desc">Tìm dòng code lỗi — rèn kỹ năng debug thực chiến</div>
+        <div class="game-meta">
+          <span class="game-xp">+100 XP/bug</span>
+          <span class="game-diff diff-hard">Khó</span>
+        </div>
+        <div class="game-plays" style="margin-top:6px">💎 +3 tìm đúng toàn bộ</div>
+      </div>
+    </div>
+
+    <!-- RECENT BADGES -->
+    <div class="section-label">Huy hiệu đã mở</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div style="background:var(--surface);border:1px solid var(--gold)40;border-radius:12px;padding:10px 14px;text-align:center;min-width:80px">
+        <div style="font-size:1.6rem">🏆</div>
+        <div style="font-size:0.68rem;color:var(--gold);font-weight:700;margin-top:4px">Quiz Master</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--accent)40;border-radius:12px;padding:10px 14px;text-align:center;min-width:80px">
+        <div style="font-size:1.6rem">🔥</div>
+        <div style="font-size:0.68rem;color:var(--accent);font-weight:700;margin-top:4px">7 Day Streak</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--diamond)40;border-radius:12px;padding:10px 14px;text-align:center;min-width:80px">
+        <div style="font-size:1.6rem">💻</div>
+        <div style="font-size:0.68rem;color:var(--diamond);font-weight:700;margin-top:4px">Code Rookie</div>
+      </div>
+      <div style="background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:10px 14px;text-align:center;min-width:80px;opacity:.5">
+        <div style="font-size:1.6rem">🌟</div>
+        <div style="font-size:0.68rem;color:var(--muted);font-weight:700;margin-top:4px">Khoá?</div>
+      </div>
+      <div style="background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:10px 14px;text-align:center;min-width:80px;opacity:.5">
+        <div style="font-size:1.6rem">🐰</div>
+        <div style="font-size:0.68rem;color:var(--muted);font-weight:700;margin-top:4px">Khoá?</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLASH CARD GAME -->
+  <div class="screen" id="flashcardScreen">
+    <div class="game-header">
+      <button class="back-btn" onclick="goHome()">← Về nhà</button>
+      <div class="game-title">🃏 Flash Cards</div>
+      <div class="game-score-bar">
+        <div class="score-chip gold-chip">🪙 <span id="fcGold">0</span></div>
+        <div class="score-chip">✅ <span id="fcCorrect">0</span> / <span id="fcTotal">0</span></div>
+      </div>
+    </div>
+    <div class="q-progress"><div class="q-progress-fill" id="fcProgress" style="width:0%"></div></div>
+
+    <div class="flashcard-wrap" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="card-front">
+          <div class="card-hint">Thuật ngữ — nhấn để lật</div>
+          <div class="card-term" id="fcTerm">Python</div>
+        </div>
+        <div class="card-back">
+          <div class="card-hint">Định nghĩa</div>
+          <div class="card-term" id="fcDef">Ngôn ngữ lập trình bậc cao, dễ học, đa năng</div>
+          <div class="card-def" id="fcExample">Dùng trong AI, web, automation và data science</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fcFlipHint" style="text-align:center;font-size:0.82rem;color:var(--muted);margin-bottom:14px">👆 Nhấn vào thẻ để xem đáp án</div>
+
+    <div class="fc-controls" id="fcControls" style="display:none">
+      <button class="fc-btn fc-dontknow" onclick="fcAnswer(false)">❌ Chưa nhớ</button>
+      <button class="fc-btn fc-know" onclick="fcAnswer(true)">✅ Đã nhớ!</button>
+    </div>
+
+    <div style="text-align:center;font-size:0.78rem;color:var(--muted)">
+      Thẻ <span id="fcCurrent">1</span> / <span id="fcTotalCards">8</span>
+    </div>
+  </div>
+
+  <!-- QUIZ DUEL GAME -->
+  <div class="screen" id="quizScreen">
+    <div class="game-header">
+      <button class="back-btn" onclick="goHome()">← Về nhà</button>
+      <div class="game-title">⚡ Quiz Duel</div>
+      <div class="game-score-bar">
+        <div class="score-chip timer-chip">⏱ <span id="qTimer">30</span>s</div>
+        <div class="score-chip gold-chip">🪙 <span id="qGold">0</span></div>
+      </div>
+    </div>
+    <div class="q-progress"><div class="q-progress-fill" id="qProgress" style="width:0%"></div></div>
+
+    <div class="duel-header">
+      <div class="duel-player">
+        <div class="duel-avatar">🧑‍💻</div>
+        <div class="duel-name">Bạn</div>
+        <div class="duel-score-big" id="playerScore">0</div>
+      </div>
+      <div class="duel-vs">VS</div>
+      <div class="duel-player">
+        <div class="duel-avatar">🤖</div>
+        <div class="duel-name">AI Bot</div>
+        <div class="duel-score-big" id="botScore">0</div>
+      </div>
+    </div>
+
+    <div class="duel-timer-big" id="timerDisplay">30</div>
+    <div class="q-box">
+      <div class="q-category">💻 Lập trình</div>
+      <div class="q-text" id="qText">Câu hỏi sẽ xuất hiện ở đây...</div>
+      <div class="q-num" id="qNum">Câu 1/10</div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid">
+      <!-- Options will be populated by JS -->
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Câu tiếp theo →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="resultScreen">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div class="result-score" id="resultScore">8/10</div>
+      <div class="result-label" id="resultLabel">Xuất sắc!</div>
+      <div class="rewards-row">
+        <div class="reward-chip gold-chip">🪙 <span id="rewardGold">50</span></div>
+        <div class="reward-chip diamond-chip">💎 <span id="rewardDiamond">2</span></div>
+        <div class="reward-chip xp-chip">⚡ <span id="rewardXP">200</span> XP</div>
+      </div>
+      <div class="result-btns">
+        <button class="r-btn ghost" onclick="goHome()">Về nhà</button>
+        <button class="r-btn primary" onclick="restartGame()">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUNNY SCREEN -->
+  <div class="screen" id="bunnyScreen">
+    <div class="bunny-big">
+      <div class="bunny-display-big" id="bigAvatar">🐰</div>
+      <div style="text-align:center;margin-top:16px">
+        <div style="font-size:1.2rem;font-weight:700;margin-bottom:4px">Bông ✨</div>
+        <div id="bunnyStatus">Đang vui vẻ và học hành chăm chỉ!</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Đói bụng</div>
+          <div style="height:8px;background:var(--surface2);border-radius:100px;overflow:hidden">
+            <div id="hungerBig" style="height:100%;background:linear-gradient(90deg,var(--green),#7ae89a);width:72%"></div>
+          </div>
+          <div style="font-size:0.7rem;margin-top:4px" id="hungerPct">72%</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Hạnh phúc</div>
+          <div style="height:8px;background:var(--surface2);border-radius:100px;overflow:hidden">
+            <div id="happyBig" style="height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:85%"></div>
+          </div>
+          <div style="font-size:0.7rem;margin-top:4px" id="happyPct">85%</div>
+        </div>
+      </div>
+      <div class="action-grid">
+        <button class="action-btn" onclick="feedBunny()">
+          <div class="action-icon">🥕</div>
+          <div class="action-name">Cho ăn</div>
+          <div class="action-cost">🪙 10</div>
+        </button>
+        <button class="action-btn" onclick="playBunny()">
+          <div class="action-icon">⚽</div>
+          <div class="action-name">Chơi</div>
+          <div class="action-cost">🪙 5</div>
+        </button>
+      </div>
+      <button style="width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:14px;color:#fff;font-family:var(--font);font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:16px" onclick="goHome()">Về nhà</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- AI FLOATING BUTTON -->
+<button id="aiToggleBtn" onclick="toggleAIChat()">
+  🤖<span class="ai-fab-tooltip">AI Học tập</span>
+</button>
+
+<!-- FOCUS MODE OVERLAY -->
+<div id="focusOverlay">
+  <div class="focus-orb focus-orb1"></div>
+  <div class="focus-orb focus-orb2"></div>
+  <button class="focus-close-btn" onclick="closeFocusMode()">← Quay lại</button>
+  <button class="focus-sound-btn" id="focusSoundBtn" onclick="toggleFocusSound()">🔔 Bật âm thanh</button>
+  <div class="focus-eyebrow">PHIÊN HỌC TẬP TẬP TRUNG</div>
+  <input class="focus-task-inp" id="focusTaskInp" placeholder="✏️ Bạn đang học gì hôm nay?">
+  <div class="focus-dur-row">
+    <button class="focus-dur-pill" data-min="15" onclick="setFocusDur(15)">15 phút</button>
+    <button class="focus-dur-pill active" data-min="25" onclick="setFocusDur(25)">25 phút ✦</button>
+    <button class="focus-dur-pill" data-min="45" onclick="setFocusDur(45)">45 phút</button>
+    <button class="focus-dur-pill" data-min="60" onclick="setFocusDur(60)">60 phút</button>
+    <button class="focus-dur-pill" data-min="custom" onclick="setFocusCustom()">⚙️ Tuỳ chỉnh</button>
+  </div>
+  <div class="focus-ring-wrap">
+    <svg class="focus-ring" width="240" height="240" viewBox="0 0 240 240">
+      <circle class="focus-ring-bg" cx="120" cy="120" r="200"/>
+      <circle class="focus-ring-prog" id="focusRingProg" cx="120" cy="120" r="100"
+        stroke="url(#focusGrad)" stroke-dasharray="628.3" stroke-dashoffset="0"/>
+      <defs>
+        <linearGradient id="focusGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6c63ff"/>
+          <stop offset="100%" stop-color="#00e5b0"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="focus-ring-center">
+      <div class="focus-timer-big" id="focusTimerBig">25:00</div>
+      <div class="focus-phase-label" id="focusPhaseLabel">Sẵn sàng</div>
+    </div>
+  </div>
+  <div class="focus-controls">
+    <button class="focus-btn ghost" onclick="resetFocus()">↺</button>
+    <button class="focus-btn primary" id="focusMainBtn" onclick="toggleFocus()">▶ Bắt đầu</button>
+    <button class="focus-btn ghost" onclick="skipFocusBreak()">⏭</button>
+  </div>
+  <div class="focus-stats">
+    <div class="focus-stat"><div class="focus-stat-n" id="focusStatSessions">0</div><div class="focus-stat-l">Phiên xong</div></div>
+    <div class="focus-stat"><div class="focus-stat-n" id="focusStatMins">0</div><div class="focus-stat-l">Phút tập trung</div></div>
+    <div class="focus-stat"><div class="focus-stat-n" id="focusStatXP">0</div><div class="focus-stat-l">XP kiếm được</div></div>
+  </div>
+  <div class="focus-done" id="focusDone">
+    <div class="focus-done-emoji">🏆</div>
+    <div class="focus-done-title">Tuyệt vời!</div>
+    <div class="focus-done-sub" id="focusDoneSub">Bạn vừa hoàn thành phiên học tập.<br>Hãy nghỉ 5 phút trước khi tiếp tục!</div>
+    <div class="focus-done-btns">
+      <button class="focus-btn primary" onclick="startNewFocusSession()">🔄 Phiên mới</button>
+      <button class="focus-btn secondary" onclick="closeFocusMode()">✓ Hoàn thành</button>
+    </div>
+  </div>
+</div>
+
+<!-- DATA (load trước) -->
+<script src="data/leaderboard.js"></script>
+<script src="data/courses.js"></script>
+<script src="data/quiz.js"></script>
+
+<!-- Auto-set AI proxy in development (localhost) - MUST RUN BEFORE ai-chat.js -->
+<script>
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    window.AI_API_URL = 'http://localhost:3000/api/ai';
+    console.log('✅ Using local AI proxy:', window.AI_API_URL);
+  } else {
+    console.log('⚠️ Not localhost - AI proxy may not work. Set window.AI_API_URL manually if needed.');
+  }
+</script>
+
+<!-- JS modules -->
+<script src="js/ui.js"></script>
+<script src="js/clock.js"></script>
+<script>
+  // API URL — đổi khi deploy lên server thật
+  window.API_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3000"
+    : "";
+</script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/ai-chat.js"></script>
+<script src="js/focus.js"></script>
+<script src="js/main.js"></script>
+
+<script src="js/extra.js"></script>
+
+<!-- GAME CENTER JS -->
+<script>
+// ══ STATE ══════════════════════════════════════════════════════════
+let gold=340,diamond=12,xp=2850;
+let bunnyHunger=72,bunnyHappy=85,bunnyOutfit='🐰';
+let lastGame='quiz';
+let qInterval=null,qTimeLeft=30;
+let qIdx=0,qScore=0,qGoldEarned=0;
+let fcIdx=0,fcFlipped=false,fcCorrect=0;
+let wmSelected={left:null,right:null},wmMatched=0;
+let ccIdx=0,ccBlanks=[],ccCorrect=0;
+let bhIdx=0,bhGuesses=[],bhFound=0;
+
+// ══ DATA ═══════════════════════════════════════════════════════════
+const flashCards=[
+  {term:'Python',def:'Ngôn ngữ lập trình bậc cao, dễ học',ex:'Dùng trong AI, web, automation, data'},
+  {term:'Variable',def:'Vùng nhớ lưu trữ dữ liệu có thể thay đổi',ex:'x = 10 → x là biến chứa giá trị 10'},
+  {term:'Function',def:'Khối code thực hiện một nhiệm vụ cụ thể',ex:'def greet(name): return "Hello " + name'},
+  {term:'Loop',def:'Vòng lặp thực thi code nhiều lần',ex:'for i in range(5): print(i)'},
+  {term:'List',def:'Cấu trúc dữ liệu lưu nhiều phần tử có thứ tự',ex:'fruits = ["apple","banana","cherry"]'},
+  {term:'Dictionary',def:'Cấu trúc lưu cặp key-value',ex:'person = {"name":"An","age":20}'},
+  {term:'Class',def:'Bản thiết kế để tạo ra các đối tượng (object)',ex:'class Dog: def __init__(self,name): ...'},
+  {term:'API',def:'Giao diện lập trình ứng dụng để giao tiếp giữa các service',ex:'fetch("https://api.example.com/users")'},
+];
+
+const quizQuestions=[
+  {cat:'JavaScript',q:'typeof null trong JavaScript trả về gì?',opts:['"null"','"undefined"','"object"','"boolean"'],ans:2,ex:'Bug nổi tiếng: typeof null === "object"'},
+  {cat:'Python',q:'List comprehension nào đúng?',opts:['[x*2 for x in range(5)]','(x*2 for x in range(5))','[for x: x*2]','list(x*2,range(5))'],ans:0,ex:'[x*2 for x in range(5)] → [0,2,4,6,8]'},
+  {cat:'CSS',q:'display:flex kích hoạt loại layout nào?',opts:['Grid','Flexbox','Block','Inline'],ans:1,ex:'Flexbox cho phép căn chỉnh linh hoạt theo 1 chiều'},
+  {cat:'JavaScript',q:'Arrow function khác function thường ở điểm nào?',opts:['Tốc độ','Cách bind this','Số tham số','Kiểu trả về'],ans:1,ex:'Arrow function kế thừa this từ scope ngoài (lexical this)'},
+  {cat:'Python',q:'__init__ trong class Python có tác dụng gì?',opts:['Huỷ object','Khởi tạo instance','Import module','Kế thừa class'],ans:1,ex:'Constructor – tự động gọi khi tạo instance mới'},
+  {cat:'Database',q:'SQL JOIN dùng để làm gì?',opts:['Xoá bảng','Kết hợp dữ liệu nhiều bảng','Tạo index','Backup DB'],ans:1,ex:'INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL JOIN'},
+];
+
+// ══ HELPERS ════════════════════════════════════════════════════════
+function updateUI(){
+  document.getElementById('goldAmt').textContent=gold;
+  document.getElementById('diamondAmt').textContent=diamond;
+  document.getElementById('xpAmt').textContent=xp.toLocaleString();
+}
+function showToast(msg,type=''){
+  const t=document.getElementById('gameToast');
+  t.textContent=msg; t.className='toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function goHome(){
+  clearInterval(qInterval);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('homeScreen').classList.add('active');
+}
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showResult(score,total,goldEarned,diamEarned,xpEarned){
+  const pct=Math.round(score/total*100);
+  const emojis=['😅','😊','🎉','🏆'];
+  const idx=pct<50?0:pct<75?1:pct<90?2:3;
+  document.getElementById('resultEmoji').textContent=emojis[idx];
+  document.getElementById('resultScore').textContent=score+'/'+total;
+  document.getElementById('resultLabel').textContent=pct>=90?'Xuất sắc! Bông rất tự hào về bạn!':pct>=70?'Tốt lắm! Bông cổ vũ bạn!':'Cố lên nhé! Bông tin bạn làm được!';
+  document.getElementById('rewardGold').textContent=goldEarned;
+  document.getElementById('rewardDiamond').textContent=diamEarned;
+  document.getElementById('rewardXP').textContent=xpEarned;
+  gold+=goldEarned; diamond+=diamEarned; xp+=xpEarned;
+  bunnyHappy=Math.min(100,bunnyHappy+10);
+  updateUI(); updateBunnyUI();
+  goScreen('resultScreen');
+}
+
+// ══ BUNNY ══════════════════════════════════════════════════════════
+function updateBunnyUI(){
+  document.getElementById('hungerFill').style.width=bunnyHunger+'%';
+  document.getElementById('happyFill').style.width=bunnyHappy+'%';
+  document.getElementById('homeAvatar').textContent=bunnyOutfit;
+  const mood=bunnyHappy>70?'Đang vui vẻ và học hành chăm chỉ!':bunnyHappy>40?'Hơi buồn, cần được chơi thêm...':'Đang rất buồn, cần chăm sóc ngay!';
+  document.getElementById('bunnyMood').textContent=mood;
+}
+function feedBunny(){
+  if(gold<10){showToast('Không đủ vàng!','');return;}
+  gold-=10; bunnyHunger=Math.min(100,bunnyHunger+25); bunnyHappy=Math.min(100,bunnyHappy+5);
+  updateUI(); updateBunnyUI();
+  showToast(bunnyOutfit+' Mmm ngon quá! +25 no bụng','success');
+}
+function playBunny(){
+  if(gold<5){showToast('Không đủ vàng!','');return;}
+  gold-=5; bunnyHappy=Math.min(100,bunnyHappy+20);
+  updateUI(); updateBunnyUI();
+  showToast(bunnyOutfit+' Vui quá! +20 hạnh phúc','success');
+}
+
+// ══ START GAME ═════════════════════════════════════════════════════
+function startGame(game){
+  lastGame=game; clearInterval(qInterval);
+  if(game==='flashcard') startFlashCard();
+  else if(game==='quiz') startQuiz();
+}
+
+// ══ FLASH CARDS ═════════════════════════════════════════════════════
+function startFlashCard(){
+  fcIdx=0;fcFlipped=false;fcCorrect=0;
+  document.getElementById('fcGold').textContent=0;
+  document.getElementById('fcCorrect').textContent=0;
+  document.getElementById('fcTotal').textContent=0;
+  document.getElementById('fcTotalCards').textContent=flashCards.length;
+  goScreen('flashcardScreen');
+  loadFlashCard();
+}
+function loadFlashCard(){
+  if(fcIdx>=flashCards.length){showResult(fcCorrect,flashCards.length,fcCorrect*5,0,fcCorrect*20);return;}
+  const c=flashCards[fcIdx];
+  document.getElementById('fcTerm').textContent=c.term;
+  document.getElementById('fcDef').textContent=c.def;
+  document.getElementById('fcExample').textContent=c.ex;
+  document.getElementById('fcCurrent').textContent=fcIdx+1;
+  document.getElementById('fcProgress').style.width=(fcIdx/flashCards.length*100)+'%';
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fcFlipHint').style.display='block';
+  document.getElementById('fcControls').style.display='none';
+  fcFlipped=false;
+}
+function flipCard(){
+  if(fcFlipped) return;
+  document.getElementById('flashcard').classList.toggle('flipped');
+  fcFlipped=true;
+  document.getElementById('fcFlipHint').style.display='none';
+  document.getElementById('fcControls').style.display='flex';
+}
+function fcAnswer(knew){
+  if(knew){
+    fcCorrect++;
+    document.getElementById('fcCorrect').textContent=fcCorrect;
+    document.getElementById('fcGold').textContent=fcCorrect*5;
+    showToast('✅ Tuyệt! +5🪙 +20XP','success');
+  }else{
+    showToast('📖 Ôn lại nhé!','');
+  }
+  fcIdx++;
+  document.getElementById('fcTotal').textContent=fcIdx;
+  setTimeout(loadFlashCard,300);
+}
+
+// ══ QUIZ DUEL ══════════════════════════════════════════════════════
+let botScore_=0,playerScore_=0;
+function startQuiz(){
+  qIdx=0;qScore=0;qGoldEarned=0;botScore_=0;playerScore_=0;
+  document.getElementById('qGold').textContent=0;
+  document.getElementById('playerScore').textContent=0;
+  document.getElementById('botScore').textContent=0;
+  goScreen('quizScreen');
+  loadQuestion();
+}
+function loadQuestion(){
+  clearInterval(qInterval);
+  if(qIdx>=quizQuestions.length){
+    const won=playerScore_>=botScore_;
+    const diam=won?1:0;
+    showResult(qScore,quizQuestions.length,qGoldEarned,diam,qScore*50);
+    return;
+  }
+  const q=quizQuestions[qIdx];
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qNum').textContent=qIdx+1;
+  document.getElementById('qProgress').style.width=((qIdx/quizQuestions.length)*100)+'%';
+  document.getElementById('feedbackBox').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  qTimeLeft=30;
+  document.getElementById('qTimer').textContent=qTimeLeft;
+  document.getElementById('timerDisplay').textContent=qTimeLeft;
+  document.getElementById('timerDisplay').classList.remove('urgent');
+
+  const opts=document.getElementById('optionsGrid');
+  opts.innerHTML=q.opts.map((o,i)=>`
+    <button class="opt-btn" onclick="answerQuiz(${i})" id="qopt${i}">
+      <div class="opt-letter">${String.fromCharCode(65+i)}</div>${o}
+    </button>`).join('');
+
+  qInterval=setInterval(()=>{
+    qTimeLeft--;
+    document.getElementById('qTimer').textContent=qTimeLeft;
+    document.getElementById('timerDisplay').textContent=qTimeLeft;
+    if(qTimeLeft<=10) document.getElementById('timerDisplay').classList.add('urgent');
+    if(qTimeLeft<=0){clearInterval(qInterval);autoFail();}
+  },1000);
+}
+function answerQuiz(chosen){
+  clearInterval(qInterval);
+  const q=quizQuestions[qIdx];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const correct=chosen===q.ans;
+  document.getElementById('qopt'+chosen).classList.add(correct?'correct':'wrong');
+  document.getElementById('qopt'+q.ans).classList.add('correct');
+  const fb=document.getElementById('feedbackBox');
+  fb.style.display='block';
+
+  const botRight=Math.random()>0.45;
+  if(correct){
+    qScore++;playerScore_++;
+    const goldGain=Math.max(5,qTimeLeft*1);qGoldEarned+=goldGain;
+    document.getElementById('qGold').textContent=qGoldEarned;
+    fb.textContent='✅ Đúng rồi! '+q.ex+' (+'+goldGain+'🪙)';
+    showToast('+'+goldGain+'🪙 +50XP','gold');
+  }else{
+    if(botRight) botScore_++;
+    fb.textContent='❌ Sai! '+q.ex;
+  }
+  document.getElementById('playerScore').textContent=playerScore_;
+  document.getElementById('botScore').textContent=botScore_;
+  document.getElementById('nextBtn').style.display='block';
+}
+function autoFail(){
+  const q=quizQuestions[qIdx];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  document.getElementById('qopt'+q.ans).classList.add('correct');
+  document.getElementById('feedbackBox').textContent='⏰ Hết giờ! '+q.ex;
+  document.getElementById('feedbackBox').style.display='block';
+  document.getElementById('nextBtn').style.display='block';
+  botScore_++;
+  document.getElementById('botScore').textContent=botScore_;
+}
+function nextQuestion(){qIdx++;loadQuestion();}
+
+// ══ RESTART ═══════════════════════════════════════════════════════
+function restartGame(){
+  startGame(lastGame);
+}
+
+// init
+updateUI();updateBunnyUI();
+</script>
+
+
+<script>
+// ══ HERO PARTICLE CANVAS ════════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('heroParticles');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const SYMBOLS = ['📖','✏️','💡','⭐','🎓','📝','🔢','🧪','🔬','🖥️','🧠','📐'];
+  function resize(){
+    const section = canvas.parentElement;
+    W = canvas.width = section.offsetWidth || window.innerWidth;
+    H = canvas.height = section.offsetHeight || window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  class Particle {
+    constructor(init){ this.reset(init); }
+    reset(init){
+      this.x = Math.random() * W;
+      this.y = init ? Math.random() * H : H + 20;
+      this.size = 12 + Math.random() * 10;
+      this.speed = 0.35 + Math.random() * 0.55;
+      this.opacity = 0.09 + Math.random() * 0.15;
+      this.symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      this.drift = (Math.random() - 0.5) * 0.45;
+    }
+    update(){ this.y -= this.speed; this.x += this.drift; if(this.y < -30) this.reset(false); }
+    draw(){
+      ctx.save(); ctx.globalAlpha = this.opacity;
+      ctx.font = this.size + 'px serif';
+      ctx.fillText(this.symbol, this.x, this.y); ctx.restore();
+    }
+  }
+  for(let i = 0; i < 22; i++) particles.push(new Particle(true));
+  function loop(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(loop); }
+  loop();
+})();
+
+// ══ ANIMATED STAT COUNTERS ══════════════════════════════════════════
+function animCount(el, target, suffix, delay){
+  if(!el) return;
+  setTimeout(() => {
+    let cur = 0;
+    const step = target / 60;
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = Math.round(cur).toLocaleString('vi-VN') + suffix;
+      if(cur >= target) clearInterval(t);
+    }, 18);
+  }, delay);
+}
+animCount(document.getElementById('s1'), 1200, '+', 600);
+animCount(document.getElementById('s2'), 85000, '+', 700);
+animCount(document.getElementById('s3'), 340, '+', 800);
+animCount(document.getElementById('s4'), 42000, '+', 900);
+</script>
+</body> 
+</html>

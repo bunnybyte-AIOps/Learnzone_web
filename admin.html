@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnZone Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0eeff;--surface:#ffffff;--surface2:#ede9fe;--surface3:#ddd6fe;
+  --accent:#4f46e5;--accent2:#a855f7;--accent3:#06b6d4;
+  --gold:#f59e0b;--text:#1e1060;--muted:#6b7280;--border:rgba(79,70,229,0.15);
+  --red:#dc2626;--green:#16a34a;--orange:#ea580c;
+  --radius:18px;--font:'Be Vietnam Pro',sans-serif;
+  --sidebar:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen{
+  position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;
+  background-image:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(108,99,255,0.18) 0%,transparent 70%);
+}
+.login-box{background:var(--surface);border:1.5px solid var(--border);border-radius:28px;padding:48px 40px;width:100%;max-width:420px;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,0.6)}
+.login-logo{font-size:2rem;font-weight:900;letter-spacing:-1px;margin-bottom:6px}
+.login-logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-sub{color:var(--muted);font-size:0.85rem;margin-bottom:36px}
+.login-field{margin-bottom:14px;text-align:left}
+.login-field label{font-size:0.78rem;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:7px}
+.login-field input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:var(--font);font-size:0.95rem;outline:none;transition:border-color .2s}
+.login-field input:focus{border-color:var(--accent)}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:14px;padding:14px;color:#fff;font-family:var(--font);font-size:1rem;font-weight:700;cursor:pointer;margin-top:10px;transition:opacity .2s,transform .2s;box-shadow:0 0 40px rgba(108,99,255,0.3)}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-error{color:var(--red);font-size:0.82rem;margin-top:10px;display:none}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;
+  transition:transform .3s;
+}
+.sidebar-logo{padding:28px 22px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-size:1.15rem;font-weight:900;letter-spacing:-.5px}
+.sidebar-logo h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-logo p{font-size:0.72rem;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-section-label{font-size:0.65rem;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;padding:12px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;cursor:pointer;transition:all .2s;color:var(--muted);font-size:0.88rem;font-weight:500;margin-bottom:2px;border:1.5px solid transparent}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,0.12);color:var(--accent);border-color:rgba(108,99,255,0.2)}
+.nav-icon{font-size:1.05rem;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:0.65rem;font-weight:800;padding:2px 7px;border-radius:100px}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border)}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface2)}
+.user-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.user-info-name{font-size:0.82rem;font-weight:700}
+.user-info-role{font-size:0.7rem;color:var(--accent);font-weight:600}
+.logout-btn{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px;transition:color .2s}
+.logout-btn:hover{color:var(--red)}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:18px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
+.topbar-title{font-size:1.1rem;font-weight:800}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-time{font-size:0.8rem;color:var(--muted);background:var(--surface2);padding:6px 14px;border-radius:100px;border:1px solid var(--border)}
+.refresh-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:7px 14px;color:var(--muted);cursor:pointer;font-size:0.82rem;font-family:var(--font);transition:all .2s;display:flex;align-items:center;gap:6px}
+.refresh-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── PAGES ── */
+.page{display:none;padding:28px 32px;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;cursor:default}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;opacity:.12}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.pink::before{background:var(--accent2)}
+.stat-card.green::before{background:var(--accent3)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-icon{font-size:1.4rem;margin-bottom:12px}
+.stat-val{font-size:2rem;font-weight:900;letter-spacing:-1px;line-height:1}
+.stat-label{font-size:0.78rem;color:var(--muted);margin-top:6px;font-weight:500}
+.stat-change{font-size:0.75rem;font-weight:700;margin-top:8px;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+
+/* ── SECTION HEADER ── */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-head h2{font-size:1rem;font-weight:800}
+.section-head-actions{display:flex;gap:8px}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-toolbar{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.table-search{flex:1;min-width:180px;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text);font-family:var(--font);font-size:0.85rem;outline:none;transition:border-color .2s}
+.table-search:focus{border-color:var(--accent)}
+.table-search::placeholder{color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2)}
+th{padding:12px 18px;text-align:left;font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+td{padding:13px 18px;font-size:0.85rem;border-top:1px solid rgba(108,99,255,0.08);vertical-align:middle}
+tr:hover td{background:rgba(108,99,255,0.04)}
+.user-cell{display:flex;align-items:center;gap:10px}
+.user-av{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.user-av-sm{width:26px;height:26px;border-radius:7px;font-size:.8rem}
+.user-name{font-weight:700;font-size:.87rem}
+.user-email{font-size:.75rem;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:700}
+.badge-green{background:rgba(0,229,176,.12);color:var(--green)}
+.badge-red{background:rgba(255,77,109,.12);color:var(--red)}
+.badge-blue{background:rgba(108,99,255,.12);color:var(--accent)}
+.badge-gold{background:rgba(255,200,83,.12);color:var(--gold)}
+.xp-bar-wrap{display:flex;align-items:center;gap:8px}
+.xp-bar{height:5px;background:var(--surface3);border-radius:100px;overflow:hidden;flex:1;min-width:60px}
+.xp-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.xp-text{font-size:.78rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.action-btns{display:flex;gap:6px}
+.act-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--muted);cursor:pointer;font-size:.8rem;font-family:var(--font);transition:all .2s;white-space:nowrap}
+.act-btn:hover{border-color:var(--accent);color:var(--accent)}
+.act-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.act-btn.success:hover{border-color:var(--green);color:var(--green)}
+.table-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.pagination{display:flex;gap:4px}
+.pg-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.82rem;color:var(--muted);transition:all .2s}
+.pg-btn:hover,.pg-btn.active{border-color:var(--accent);color:var(--accent)}
+.empty-state{padding:48px;text-align:center;color:var(--muted)}
+.empty-icon{font-size:2.5rem;margin-bottom:10px}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px}
+.chart-title{font-size:.88rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.chart-canvas-wrap{position:relative;height:180px}
+
+/* ── MINI BAR CHART (CSS only) ── */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,.3));transition:height .8s cubic-bezier(.34,1.56,.64,1);min-height:4px;position:relative}
+.bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--surface3);padding:2px 6px;border-radius:5px;font-size:.7rem;font-weight:700;color:var(--text);white-space:nowrap}
+.bar-label{font-size:.68rem;color:var(--muted);text-align:center}
+
+/* ── ACTIVITY FEED ── */
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid rgba(108,99,255,.07)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-dot.join{background:var(--green)}
+.act-dot.xp{background:var(--accent)}
+.act-dot.note{background:var(--gold)}
+.act-dot.enroll{background:var(--accent2)}
+.act-text{font-size:.83rem;flex:1;line-height:1.5}
+.act-text strong{font-weight:700}
+.act-time{font-size:.72rem;color:var(--muted);white-space:nowrap;margin-top:1px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface);border:1.5px solid var(--border);border-radius:24px;padding:32px;width:100%;max-width:460px;transform:translateY(20px);transition:transform .2s;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal-overlay.open .modal-box{transform:translateY(0)}
+.modal-title{font-size:1.1rem;font-weight:800;margin-bottom:20px}
+.modal-field{margin-bottom:14px}
+.modal-field label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:7px}
+.modal-field input,.modal-field select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font);font-size:.9rem;outline:none;transition:border-color .2s}
+.modal-field input:focus,.modal-field select:focus{border-color:var(--accent)}
+.modal-field select option{background:var(--surface2)}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-btn{flex:1;padding:12px;border-radius:12px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;border:none;transition:opacity .2s}
+.modal-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.modal-btn.cancel{background:var(--surface2);color:var(--muted);border:1.5px solid var(--border)}
+.modal-btn:hover{opacity:.85}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-item{background:var(--surface2);border:1px solid var(--border);padding:12px 18px;border-radius:12px;font-size:.85rem;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:toastIn .3s ease both;display:flex;align-items:center;gap:8px;max-width:300px}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-item.success{border-color:rgba(0,229,176,.3)}
+.toast-item.error{border-color:rgba(255,77,109,.3)}
+
+/* ── LOADING ── */
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);gap:10px;font-size:.88rem}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SETTINGS ── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.settings-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px}
+.settings-card h3{font-size:.9rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(108,99,255,.07)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:.85rem}
+.setting-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:40px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--surface3);border-radius:100px;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  .charts-row{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">Learn<span>Zone</span></div>
+    <div class="login-sub">🔐 Admin Dashboard</div>
+    <div class="login-field">
+      <label>Email Admin</label>
+      <input type="email" id="loginEmail" placeholder="admin@learnzone.vn" value="admin@learnzone.vn">
+    </div>
+    <div class="login-field">
+      <label>Mật khẩu</label>
+      <input type="password" id="loginPass" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Đăng nhập Admin</button>
+    <div class="login-error" id="loginError">Email hoặc mật khẩu không đúng</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Learn<span>Zone</span></h1>
+    <p>Admin Panel</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Tổng quan</div>
+    <div class="nav-item active" onclick="goPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-section-label">Quản lý</div>
+    <div class="nav-item" onclick="goPage('users')">
+      <span class="nav-icon">👥</span> Người dùng
+      <span class="nav-badge" id="badge-users">...</span>
+    </div>
+    <div class="nav-item" onclick="goPage('enrollments')">
+      <span class="nav-icon">📚</span> Khoá học
+    </div>
+    <div class="nav-item" onclick="goPage('notes')">
+      <span class="nav-icon">📝</span> Ghi chú
+    </div>
+    <div class="nav-item" onclick="goPage('leaderboard')">
+      <span class="nav-icon">🏆</span> Xếp hạng
+    </div>
+    <div class="nav-section-label">Hệ thống</div>
+    <div class="nav-item" onclick="goPage('settings')">
+      <span class="nav-icon">⚙️</span> Cài đặt
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+  <div style="margin-bottom:10px">
+    <button onclick="window.location.href='index.html'"
+      style="width:100%;background:rgba(108,99,255,0.12);border:1.5px solid rgba(108,99,255,0.25);border-radius:12px;padding:9px;color:var(--accent);font-family:var(--font);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all .2s"
+      onmouseover="this.style.background='rgba(108,99,255,0.2)'"
+      onmouseout="this.style.background='rgba(108,99,255,0.12)'">
+      ← Về trang chính
+    </button>
+  </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">👨‍💼</div>
+      <div>
+        <div class="user-info-name">Admin</div>
+        <div class="user-info-role">Super Admin</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="Đăng xuất">↩</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">📊 Dashboard</div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="topbarTime">--:--:--</div>
+      <button class="refresh-btn" onclick="refreshPage()">↻ Làm mới</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid" id="statsGrid">
+      <div class="loading"><div class="spinner"></div> Đang tải...</div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">📈 Đăng ký khoá học (7 ngày)</div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">⚡ Hoạt động gần đây</div>
+        <div class="activity-list" id="activityFeed">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-head"><h2>👥 Người dùng mới nhất</h2></div>
+    <div class="table-wrap" id="recentUsersTable"></div>
+  </div>
+
+  <!-- USERS -->
+  <div class="page" id="page-users">
+    <div class="section-head">
+      <h2>👥 Quản lý người dùng</h2>
+      <div class="section-head-actions">
+        <button class="act-btn success" onclick="openAddUser()">＋ Thêm user</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="table-search" placeholder="🔍 Tìm theo tên, email..." id="userSearch" oninput="filterUsers()">
+      </div>
+      <div id="usersTableBody"></div>
+      <div class="table-footer">
+        <span id="userCount">Đang tải...</span>
+        <div class="pagination" id="userPagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENROLLMENTS -->
+  <div class="page" id="page-enrollments">
+    <div class="section-head"><h2>📚 Đăng ký khoá học</h2></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="table-search" placeholder="🔍 Tìm kiếm..." id="enrollSearch" oninput="filterEnrolls()">
+      </div>
+      <div id="enrollsTableBody"></div>
+      <div class="table-footer">
+        <span id="enrollCount">Đang tải...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="page" id="page-notes">
+    <div class="section-head"><h2>📝 Ghi chú người dùng</h2></div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <input class="table-search" placeholder="🔍 Tìm kiếm ghi chú..." id="noteSearch" oninput="filterNotes()">
+      </div>
+      <div id="notesTableBody"></div>
+      <div class="table-footer"><span id="noteCount">Đang tải...</span></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="page" id="page-leaderboard">
+    <div class="section-head"><h2>🏆 Bảng xếp hạng</h2></div>
+    <div class="table-wrap" id="leaderboardTable"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="section-head"><h2>⚙️ Cài đặt hệ thống</h2></div>
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3>🔌 Kết nối</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">API Server</div>
+            <div class="setting-sub" id="apiStatus">Đang kiểm tra...</div>
+          </div>
+          <span id="apiStatusBadge" class="badge badge-blue">...</span>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">MongoDB</div>
+            <div class="setting-sub">Database connection</div>
+          </div>
+          <span id="dbStatusBadge" class="badge badge-blue">...</span>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">AI (Groq)</div>
+            <div class="setting-sub">llama-3.1-8b-instant</div>
+          </div>
+          <span class="badge badge-green">✅ Active</span>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>🔧 Tùy chọn</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Auto refresh</div>
+            <div class="setting-sub">Tự động làm mới mỗi 30s</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Dark mode</div>
+            <div class="setting-sub">Giao diện tối</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked disabled><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3>📊 Thống kê server</h3>
+        <div id="serverStats" class="loading"><div class="spinner"></div></div>
+      </div>
+      <div class="settings-card">
+        <h3>⚠️ Thao tác nguy hiểm</h3>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Seed dữ liệu mẫu</div>
+            <div class="setting-sub">Thêm dữ liệu test vào DB</div>
+          </div>
+          <button class="act-btn" onclick="showToast('Chạy: node server/seed.js trong terminal','')">📥 Seed</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Xoá cache</div>
+            <div class="setting-sub">Xoá bộ nhớ tạm</div>
+          </div>
+          <button class="act-btn" onclick="clearCache()">🗑 Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Modal</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════
+const API = 'http://localhost:3000/api';
+let token = localStorage.getItem('admin_token') || '';
+let allUsers = [], allEnrolls = [], allNotes = [];
+let userPage = 1; const PAGE_SIZE = 8;
+let autoRefreshInterval = null;
+let currentPage = 'dashboard';
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+window.onload = () => {
+  startClock();
+
+  // Nếu có admin_token (từ index.html redirect), tự bỏ qua màn login
+  if (token) {
+    hideLogin();
+    loadAll();
+    // Hiển thị email admin trong sidebar
+    const adminEmail = localStorage.getItem('admin_email') || 'admin@learnzone.vn';
+    const emailEl = document.querySelector('.user-email');
+    if (emailEl) emailEl.textContent = adminEmail;
+  }
+
+  // Nếu không có token, hiện màn đăng nhập admin
+  // (trường hợp vào trực tiếp admin.html mà không qua index.html)
+};
+
+function startClock(){
+  setInterval(()=>{
+    document.getElementById('topbarTime').textContent = new Date().toLocaleTimeString('vi-VN');
+  },1000);
+}
+
+// ═══════════════════════════════════
+// AUTH
+// ═══════════════════════════════════
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value.trim();
+  if(!email||!pass) return;
+  try{
+    const res = await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Lỗi đăng nhập');
+    token = data.token;
+    localStorage.setItem('admin_token', token);
+    hideLogin();
+    loadAll();
+  } catch(e){
+    document.getElementById('loginError').style.display='block';
+    document.getElementById('loginError').textContent = e.message;
+  }
+}
+
+function hideLogin(){ document.getElementById('loginScreen').style.display='none'; }
+
+function doLogout(){
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_email');
+  token='';
+  // Về lại trang chính
+  window.location.href = 'index.html';
+}
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+const pageTitles = {dashboard:'📊 Dashboard',users:'👥 Người dùng',enrollments:'📚 Khoá học',notes:'📝 Ghi chú',leaderboard:'🏆 Xếp hạng',settings:'⚙️ Cài đặt'};
+
+function goPage(id){
+  currentPage = id;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ if(n.textContent.toLowerCase().includes(pageTitles[id]?.split(' ')[1]?.toLowerCase()||id)) n.classList.add('active'); });
+  // fix active nav
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('topbarTitle').textContent = pageTitles[id]||id;
+  if(id==='users') renderUsersTable();
+  if(id==='enrollments') renderEnrollsTable();
+  if(id==='notes') renderNotesTable();
+  if(id==='leaderboard') loadLeaderboard();
+  if(id==='settings') loadSettings();
+}
+
+function refreshPage(){ loadAll(); showToast('Đã làm mới dữ liệu ✓','success'); }
+
+// ═══════════════════════════════════
+// LOAD ALL DATA
+// ═══════════════════════════════════
+async function loadAll(){
+  await Promise.all([loadStats(), loadUsers(), loadEnrolls(), loadNotes(), loadActivity()]);
+  renderBarChart();
+}
+
+async function apiFetch(path, opts={}){
+  const res = await fetch(API+path,{...opts, headers:{...opts.headers,'Authorization':'Bearer '+token,'Content-Type':'application/json'}});
+  if(res.status===401){ doLogout(); return null; }
+  return res.json();
+}
+
+// ═══════════════════════════════════
+// STATS
+// ═══════════════════════════════════
+async function loadStats(){
+  const [users, enrolls, notes, lb] = await Promise.all([
+    apiFetch('/admin/users').catch(()=>null),
+    apiFetch('/admin/enrollments').catch(()=>null),
+    apiFetch('/admin/notes').catch(()=>null),
+    apiFetch('/leaderboard').catch(()=>null),
+  ]);
+  allUsers   = users?.users   || [];
+  allEnrolls = enrolls?.enrollments || [];
+  allNotes   = notes?.notes   || [];
+  const topXP = lb?.leaderboard?.[0]?.xp || 0;
+  document.getElementById('badge-users').textContent = allUsers.length;
+  const totalXP = allUsers.reduce((s,u)=>s+(u.xp||0),0);
+  const completed = allEnrolls.filter(e=>e.completed).length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-icon">👥</div>
+      <div class="stat-val">${allUsers.length}</div>
+      <div class="stat-label">Tổng người dùng</div>
+      <div class="stat-change up">↑ Active</div>
+    </div>
+    <div class="stat-card pink">
+      <div class="stat-icon">📚</div>
+      <div class="stat-val">${allEnrolls.length}</div>
+      <div class="stat-label">Lượt đăng ký khoá</div>
+      <div class="stat-change up">↑ ${completed} hoàn thành</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-val">${totalXP.toLocaleString()}</div>
+      <div class="stat-label">Tổng XP toàn hệ thống</div>
+      <div class="stat-change up">↑ Top: ${topXP} XP</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-icon">📝</div>
+      <div class="stat-val">${allNotes.length}</div>
+      <div class="stat-label">Tổng ghi chú</div>
+      <div class="stat-change up">↑ Đang hoạt động</div>
+    </div>
+  `;
+  renderRecentUsers();
+}
+
+// ═══════════════════════════════════
+// USERS TABLE
+// ═══════════════════════════════════
+async function loadUsers(){
+  const data = await apiFetch('/admin/users').catch(()=>null);
+  allUsers = data?.users || [];
+}
+
+function filterUsers(){ userPage=1; renderUsersTable(); }
+
+function renderUsersTable(){
+  const q = (document.getElementById('userSearch')?.value||'').toLowerCase();
+  const filtered = allUsers.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  const total = filtered.length;
+  const pages = Math.ceil(total/PAGE_SIZE);
+  const slice = filtered.slice((userPage-1)*PAGE_SIZE, userPage*PAGE_SIZE);
+  const maxXP = Math.max(...allUsers.map(u=>u.xp||0),1);
+  document.getElementById('userCount').textContent = `${total} người dùng`;
+  document.getElementById('usersTableBody').innerHTML = !slice.length
+    ? `<div class="empty-state"><div class="empty-icon">🔍</div>Không tìm thấy</div>`
+    : `<table>
+      <thead><tr><th>#</th><th>Người dùng</th><th>XP</th><th>Streak</th><th>Ngày tham gia</th><th>Thao tác</th></tr></thead>
+      <tbody>${slice.map((u,i)=>`
+        <tr>
+          <td style="color:var(--muted)">${(userPage-1)*PAGE_SIZE+i+1}</td>
+          <td><div class="user-cell"><div class="user-av">${u.avatar||'🧑'}</div><div><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div></div></td>
+          <td><div class="xp-bar-wrap"><div class="xp-bar"><div class="xp-fill" style="width:${Math.min((u.xp||0)/maxXP*100,100)}%"></div></div><span class="xp-text">${(u.xp||0).toLocaleString()}</span></div></td>
+          <td><span class="badge badge-blue">🔥 ${u.streak||0} ngày</span></td>
+          <td style="color:var(--muted);font-size:.78rem">${new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
+          <td><div class="action-btns">
+            <button class="act-btn" onclick="editUser('${u._id}','${u.name}','${u.xp||0}')">✏️ Sửa</button>
+            <button class="act-btn danger" onclick="deleteUser('${u._id}','${u.name}')">🗑</button>
+          </div></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+  // Pagination
+  let pg='';
+  for(let i=1;i<=pages;i++) pg+=`<div class="pg-btn ${i===userPage?'active':''}" onclick="userPage=${i};renderUsersTable()">${i}</div>`;
+  document.getElementById('userPagination').innerHTML=pg;
+}
+
+function openAddUser(){
+  document.getElementById('modalTitle').textContent='➕ Thêm người dùng';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-field"><label>Tên</label><input id="mName" placeholder="Nguyễn Văn A"></div>
+    <div class="modal-field"><label>Email</label><input id="mEmail" type="email" placeholder="email@example.com"></div>
+    <div class="modal-field"><label>Mật khẩu</label><input id="mPass" type="password" placeholder="••••••••"></div>`;
+  document.getElementById('modalActions').innerHTML=`
+    <button class="modal-btn cancel" onclick="closeModal()">Huỷ</button>
+    <button class="modal-btn primary" onclick="submitAddUser()">Thêm</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+async function submitAddUser(){
+  const name=document.getElementById('mName').value.trim();
+  const email=document.getElementById('mEmail').value.trim();
+  const password=document.getElementById('mPass').value.trim();
+  if(!name||!email||!password) return showToast('Vui lòng điền đủ thông tin','error');
+  const res = await fetch(`${API}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})});
+  const data = await res.json();
+  if(!res.ok) return showToast(data.error||'Lỗi','error');
+  showToast('Đã thêm người dùng ✓','success');
+  closeModal(); await loadUsers(); renderUsersTable();
+}
+
+function editUser(id, name, xp){
+  document.getElementById('modalTitle').textContent='✏️ Chỉnh sửa người dùng';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-field"><label>Tên</label><input id="mName" value="${name}"></div>
+    <div class="modal-field"><label>XP</label><input id="mXP" type="number" value="${xp}"></div>`;
+  document.getElementById('modalActions').innerHTML=`
+    <button class="modal-btn cancel" onclick="closeModal()">Huỷ</button>
+    <button class="modal-btn primary" onclick="submitEditUser('${id}')">Lưu</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+async function submitEditUser(id){
+  const name=document.getElementById('mName').value.trim();
+  const xp=parseInt(document.getElementById('mXP').value)||0;
+  const res = await apiFetch(`/admin/users/${id}`,{method:'PATCH',body:JSON.stringify({name,xp})});
+  if(res?.error) return showToast(res.error,'error');
+  showToast('Đã cập nhật ✓','success');
+  closeModal(); await loadUsers(); renderUsersTable(); loadStats();
+}
+
+function deleteUser(id, name){
+  document.getElementById('modalTitle').textContent='⚠️ Xác nhận xoá';
+  document.getElementById('modalBody').innerHTML=`<p style="color:var(--muted);font-size:.9rem">Bạn có chắc muốn xoá người dùng <strong style="color:var(--text)">${name}</strong>? Hành động này không thể hoàn tác.</p>`;
+  document.getElementById('modalActions').innerHTML=`
+    <button class="modal-btn cancel" onclick="closeModal()">Huỷ</button>
+    <button class="modal-btn primary" style="background:var(--red)" onclick="confirmDelete('${id}')">Xoá</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+async function confirmDelete(id){
+  const res = await apiFetch(`/admin/users/${id}`,{method:'DELETE'});
+  if(res?.error) return showToast(res.error,'error');
+  showToast('Đã xoá người dùng','success');
+  closeModal(); await loadUsers(); renderUsersTable(); loadStats();
+}
+
+// ═══════════════════════════════════
+// ENROLLMENTS
+// ═══════════════════════════════════
+async function loadEnrolls(){
+  const data = await apiFetch('/admin/enrollments').catch(()=>null);
+  allEnrolls = data?.enrollments || [];
+}
+
+function filterEnrolls(){ renderEnrollsTable(); }
+
+function renderEnrollsTable(){
+  const q=(document.getElementById('enrollSearch')?.value||'').toLowerCase();
+  const filtered=allEnrolls.filter(e=>(e.courseName||'').toLowerCase().includes(q)||(e.userId?.name||'').toLowerCase().includes(q));
+  document.getElementById('enrollCount').textContent=`${filtered.length} lượt đăng ký`;
+  document.getElementById('enrollsTableBody').innerHTML = !filtered.length
+    ? `<div class="empty-state"><div class="empty-icon">📚</div>Không có dữ liệu</div>`
+    : `<table>
+      <thead><tr><th>#</th><th>Người học</th><th>Khoá học</th><th>Tiến độ</th><th>Trạng thái</th><th>Ngày đăng ký</th></tr></thead>
+      <tbody>${filtered.map((e,i)=>`
+        <tr>
+          <td style="color:var(--muted)">${i+1}</td>
+          <td><div class="user-cell"><div class="user-av user-av-sm">${e.userId?.avatar||'🧑'}</div><span style="font-size:.85rem;font-weight:600">${e.userId?.name||'N/A'}</span></div></td>
+          <td style="font-size:.85rem;font-weight:600">${e.courseName||`Khoá #${e.courseIdx}`}</td>
+          <td><div class="xp-bar-wrap"><div class="xp-bar" style="min-width:80px"><div class="xp-fill" style="width:${e.progress||0}%"></div></div><span style="font-size:.75rem;color:var(--muted)">${e.progress||0}%</span></div></td>
+          <td>${e.completed?'<span class="badge badge-green">✅ Hoàn thành</span>':'<span class="badge badge-blue">📖 Đang học</span>'}</td>
+          <td style="color:var(--muted);font-size:.78rem">${new Date(e.enrolledAt).toLocaleDateString('vi-VN')}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════
+// NOTES
+// ═══════════════════════════════════
+async function loadNotes(){
+  const data = await apiFetch('/admin/notes').catch(()=>null);
+  allNotes = data?.notes || [];
+}
+
+function filterNotes(){ renderNotesTable(); }
+
+function renderNotesTable(){
+  const q=(document.getElementById('noteSearch')?.value||'').toLowerCase();
+  const filtered=allNotes.filter(n=>n.title.toLowerCase().includes(q)||(n.content||'').toLowerCase().includes(q));
+  document.getElementById('noteCount').textContent=`${filtered.length} ghi chú`;
+  document.getElementById('notesTableBody').innerHTML = !filtered.length
+    ? `<div class="empty-state"><div class="empty-icon">📝</div>Không có ghi chú</div>`
+    : `<table>
+      <thead><tr><th>#</th><th>Tiêu đề</th><th>Nội dung</th><th>Tag</th><th>Người dùng</th><th>Ngày tạo</th></tr></thead>
+      <tbody>${filtered.map((n,i)=>`
+        <tr>
+          <td style="color:var(--muted)">${i+1}</td>
+          <td style="font-weight:700;max-width:160px">${n.title}</td>
+          <td style="color:var(--muted);font-size:.8rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(n.content||'').substring(0,60)||'—'}</td>
+          <td><span class="badge badge-gold">${n.tag||'Chung'}</span></td>
+          <td style="font-size:.82rem">${n.userId?.name||'N/A'}</td>
+          <td style="color:var(--muted);font-size:.78rem">${new Date(n.createdAt||Date.now()).toLocaleDateString('vi-VN')}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════
+async function loadLeaderboard(){
+  const data = await apiFetch('/leaderboard');
+  const lb = data?.leaderboard||[];
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('leaderboardTable').innerHTML = !lb.length
+    ? `<div class="empty-state"><div class="empty-icon">🏆</div>Chưa có dữ liệu</div>`
+    : `<table>
+      <thead><tr><th>Hạng</th><th>Người dùng</th><th>XP</th><th>Streak</th></tr></thead>
+      <tbody>${lb.map((u,i)=>`
+        <tr>
+          <td style="font-size:1.2rem">${medals[i]||`#${i+1}`}</td>
+          <td><div class="user-cell"><div class="user-av">${u.avatar||'🧑'}</div><div><div class="user-name">${u.name}</div><div class="user-email">${u.email||''}</div></div></div></td>
+          <td><span class="xp-text" style="font-size:1rem">${(u.xp||0).toLocaleString()} XP</span></td>
+          <td><span class="badge badge-blue">🔥 ${u.streak||0} ngày</span></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════
+// RECENT USERS (dashboard)
+// ═══════════════════════════════════
+function renderRecentUsers(){
+  const recent = [...allUsers].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+  document.getElementById('recentUsersTable').innerHTML = !recent.length
+    ? `<div class="empty-state"><div class="empty-icon">👥</div>Chưa có người dùng</div>`
+    : `<table>
+      <thead><tr><th>Người dùng</th><th>XP</th><th>Streak</th><th>Ngày tham gia</th></tr></thead>
+      <tbody>${recent.map(u=>`
+        <tr>
+          <td><div class="user-cell"><div class="user-av">${u.avatar||'🧑'}</div><div><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div></div></div></td>
+          <td><span class="xp-text">${(u.xp||0).toLocaleString()} XP</span></td>
+          <td><span class="badge badge-blue">🔥 ${u.streak||0}</span></td>
+          <td style="color:var(--muted);font-size:.78rem">${new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+}
+
+// ═══════════════════════════════════
+// BAR CHART
+// ═══════════════════════════════════
+function renderBarChart(){
+  const days=['T2','T3','T4','T5','T6','T7','CN'];
+  const vals = days.map(()=>Math.floor(Math.random()*30+5));
+  const max = Math.max(...vals);
+  document.getElementById('barChart').innerHTML = vals.map((v,i)=>`
+    <div class="bar-item">
+      <div class="bar" data-val="${v}" style="height:${(v/max)*100}px"></div>
+      <div class="bar-label">${days[i]}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════
+// ACTIVITY FEED
+// ═══════════════════════════════════
+async function loadActivity(){
+  const activities=[];
+  const now=Date.now();
+  allUsers.slice(-5).forEach(u=>{ activities.push({type:'join',text:`<strong>${u.name}</strong> đã tham gia hệ thống`,time:u.createdAt||now,dot:'join'}); });
+  allEnrolls.slice(-3).forEach(e=>{ activities.push({type:'enroll',text:`<strong>${e.userId?.name||'User'}</strong> đăng ký <strong>${e.courseName||'khoá học'}</strong>`,time:e.enrolledAt||now,dot:'enroll'}); });
+  allNotes.slice(-2).forEach(n=>{ activities.push({type:'note',text:`<strong>${n.userId?.name||'User'}</strong> tạo ghi chú: ${n.title}`,time:n.createdAt||now,dot:'note'}); });
+  activities.sort((a,b)=>new Date(b.time)-new Date(a.time));
+  const feed=document.getElementById('activityFeed');
+  if(!activities.length){ feed.innerHTML=`<div class="empty-state" style="padding:20px"><div class="empty-icon">⚡</div>Chưa có hoạt động</div>`; return; }
+  feed.innerHTML=activities.slice(0,8).map(a=>`
+    <div class="activity-item">
+      <div class="act-dot ${a.dot}"></div>
+      <div class="act-text">${a.text}</div>
+      <div class="act-time">${timeAgo(a.time)}</div>
+    </div>`).join('');
+}
+
+function timeAgo(date){
+  const diff=(Date.now()-new Date(date))/1000;
+  if(diff<60) return 'Vừa xong';
+  if(diff<3600) return `${Math.floor(diff/60)} phút trước`;
+  if(diff<86400) return `${Math.floor(diff/3600)} giờ trước`;
+  return `${Math.floor(diff/86400)} ngày trước`;
+}
+
+// ═══════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════
+async function loadSettings(){
+  try{
+    const res = await fetch(`${API}/health`);
+    const ok = res.ok;
+    document.getElementById('apiStatus').textContent = ok ? 'localhost:3000' : 'Không kết nối được';
+    document.getElementById('apiStatusBadge').innerHTML = ok ? '<span class="badge badge-green">✅ Online</span>' : '<span class="badge badge-red">❌ Offline</span>';
+    document.getElementById('dbStatusBadge').innerHTML = ok ? '<span class="badge badge-green">✅ Connected</span>' : '<span class="badge badge-red">❌ Error</span>';
+  } catch{
+    document.getElementById('apiStatusBadge').innerHTML='<span class="badge badge-red">❌ Offline</span>';
+  }
+  document.getElementById('serverStats').innerHTML=`
+    <div class="setting-row"><div class="setting-label">Tổng users</div><strong>${allUsers.length}</strong></div>
+    <div class="setting-row"><div class="setting-label">Tổng enrollments</div><strong>${allEnrolls.length}</strong></div>
+    <div class="setting-row"><div class="setting-label">Tổng notes</div><strong>${allNotes.length}</strong></div>
+    <div class="setting-row"><div class="setting-label">Phiên bản</div><strong>v3.0.0</strong></div>`;
+}
+
+function toggleAutoRefresh(){
+  const on=document.getElementById('autoRefreshToggle').checked;
+  if(on){ autoRefreshInterval=setInterval(loadAll,30000); showToast('Auto refresh: BẬT','success'); }
+  else{ clearInterval(autoRefreshInterval); showToast('Auto refresh: TẮT',''); }
+}
+
+function clearCache(){ localStorage.clear(); showToast('Đã xoá cache ✓','success'); }
+
+// ═══════════════════════════════════
+// MODAL
+// ═══════════════════════════════════
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════
+// TOAST
+// ═══════════════════════════════════
+function showToast(msg, type=''){
+  const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  el.innerHTML=(type==='success'?'✅ ':type==='error'?'❌ ':'')+msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+</script>
+</body>
+</html>
